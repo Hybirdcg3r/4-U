@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="my" data-theme="green">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Farmer - တောင်သူ ဦးကြီးများ</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-switcher">
+        <button class="theme-btn" onclick="toggleDarkMode()" title="Dark/Light">
+            🌙
+        </button>
+        <div class="color-picker">
+            <button class="color-btn green active" onclick="setTheme('green')" title="Green"></button>
+            <button class="color-btn blue" onclick="setTheme('blue')" title="Blue"></button>
+            <button class="color-btn purple" onclick="setTheme('purple')" title="Purple"></button>
+            <button class="color-btn orange" onclick="setTheme('orange')" title="Orange"></button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">🌾</span>
+                <div class="logo-text">
+                    <h1>Happy Farmer</h1>
+                    <p class="tagline">တောင်သူဦးကြီးများ</p>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat">
+                    <span class="stat-value" id="active-users">--</span>
+                    <span class="stat-label">ယနေ့အသုံးပြုသူ</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        
+        <!-- Welcome Card -->
+        <section class="card card-welcome" id="welcome-card">
+            <div class="welcome-icon">👋</div>
+            <h2>ကြိုဆိုပါသည်!</h2>
+            <p>သင့်စိုက်ခင်းအတွက် တိကျသော ရာသီဥတု အချက်အလက်များကို ရယူလိုက်ပါ</p>
+            <button class="btn btn-primary" onclick="scrollToSearch()">
+                စတင်ရန် <span class="arrow">→</span>
+            </button>
+        </section>
+
+        <!-- Search Section -->
+        <section id="search-section" class="card card-search">
+            <div class="card-header">
+                <span class="icon">📍</span>
+                <h3>တည်နေရာ ရွေးချယ်ပါ</h3>
+            </div>
+
+            <div class="search-tabs">
+                <button class="tab-btn active" onclick="switchTab('gps')">
+                    📡 GPS
+                </button>
+                <button class="tab-btn" onclick="switchTab('manual')">
+                    ⌨️ ရိုက်ထည့်ရန်
+                </button>
+            </div>
+
+            <!-- GPS Tab -->
+            <div id="tab-gps" class="tab-content active">
+                <div class="gps-animation" id="gps-animation">
+                    <div class="pulse-ring"></div>
+                    <div class="pulse-ring"></div>
+                    <div class="gps-icon">📡</div>
+                </div>
+                <p class="gps-text">GPS ရယူနေသည်...</p>
+                <button id="btn-gps" class="btn btn-gps" onclick="getGPS()">
+                    📍 GPS ဖြင့် ရှာရန်
+                </button>
+            </div>
+
+            <!-- Manual Tab -->
+            <div id="tab-manual" class="tab-content">
+                <div class="input-wrapper">
+                    <span class="input-icon">🔍</span>
+                    <input type="text" id="manual-location" 
+                           placeholder="မြို့နာမည် ရိုက်ထည့်ပါ (ဥပမာ: မန္တလေး)..."
+                           autocomplete="off">
+                </div>
+                <div class="suggestions" id="suggestions"></div>
+                <button class="btn btn-primary" onclick="searchManual()">
+                    🔍 ရှာဖွေရန်
+                </button>
+            </div>
+
+            <!-- Hidden inputs -->
+            <input type="hidden" id="lat">
+            <input type="hidden" id="lon">
+
+            <!-- Map Display -->
+            <div id="map-container" class="map-box hidden">
+                <div class="map-header">
+                    <span>🗺️ မြေပုံ</span>
+                    <button class="btn-icon" onclick="closeMap()">✕</button>
+                </div>
+                <iframe id="map-frame" width="100%" height="250" frameborder="0"></iframe>
+                <div class="location-badge">
+                    <span class="badge-icon">📍</span>
+                    <span id="location-display">--</span>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions" id="quick-actions">
+                <button class="action-btn" onclick="useLastLocation()">
+                    🕐 နောက်ဆုံး တည်နေရာ
+                </button>
+                <button class="action-btn" onclick="getPopularLocation('yangon')">
+                    🏙️ ရန်ကုန်
+                </button>
+                <button class="action-btn" onclick="getPopularLocation('mandalay')">
+                    🏛️ မန္တလေး
+                </button>
+            </div>
+        </section>
+
+        <!-- Loading -->
+        <div id="loading" class="loading-screen hidden">
+            <div class="loading-content">
+                <div class="spinner-advanced">
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                </div>
+                <p class="loading-text">ရာသီဥတု data ရယူနေသည်...</p>
+                <div class="loading-progress">
+                    <div class="progress-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weather Result -->
+        <section id="weather-result" class="hidden">
+            
+            <!-- Current Weather -->
+            <div class="card card-weather animate-in">
+                <div class="weather-bg" id="weather-bg"></div>
+                
+                <div class="weather-header">
+                    <div class="location-info">
+                        <h2 id="result-location">📍 --</h2>
+                        <p id="result-time" class="time-badge">--</p>
+                    </div>
+                    <button class="btn-favorite" onclick="toggleFavorite()" title="သိမ်းဆည်းရန်">
+                        🤍
+                    </button>
+                </div>
+
+                <div class="weather-hero">
+                    <div class="temp-section">
+                        <span id="temp-emoji" class="weather-emoji">🌡️</span>
+                        <div class="temp-display">
+                            <span id="temp-value" class="temp-number">--</span>
+                            <span class="temp-unit">°C</span>
+                        </div>
+                    </div>
+                    <div class="condition-section">
+                        <p id="temp-condition" class="condition-text">--</p>
+                        <div class="feels-like">
+                            ခံစားရသော အပူချိန်: <span id="feels-like">--</span>°C
+                        </div>
+                    </div>
+                </div>
+
+                <div class="weather-grid">
+                    <div class="grid-item">
+                        <div class="item-icon">🔥</div>
+                        <div class="item-value" id="temp-max">--°</div>
+                        <div class="item-label">အမြင့်ဆုံး</div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="item-icon">❄️</div>
+                        <div class="item-value" id="temp-min">--°</div>
+                        <div class="item-label">အနိမ့်ဆုံး</div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="item-icon">💧</div>
+                        <div class="item-value" id="humidity">--%</div>
+                        <div class="item-label">စိုထိုင်းဆ</div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="item-icon">💨</div>
+                        <div class="item-value" id="wind">--</div>
+                        <div class="item-label">လေတိုက် (km/h)</div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="item-icon">🌧️</div>
+                        <div class="item-value" id="rain-chance">--%</div>
+                        <div class="item-label">မိုးရွာဖို့</div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="item-icon">👁️</div>
+                        <div class="item-value" id="visibility">--</div>
+                        <div class="item-label">မြင်ကွင်း (km)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hourly Forecast -->
+            <div class="card card-hourly">
+                <h3>⏰ နာရီအလိုက် ခန့်မှန်း</h3>
+                <div class="hourly-scroll" id="hourly-list">
+                    <!-- JS fills this -->
+                </div>
+            </div>
+
+            <!-- 7 Day Forecast -->
+            <div class="card card-forecast">
+                <div class="card-header">
+                    <h3>📅 လာမယ့် ၇ ရက် ခန့်မှန်း</h3>
+                    <button class="btn-text" onclick="toggleForecast()">
+                        <span id="forecast-toggle">အားလုံးကြည့်</span>
+                    </button>
+                </div>
+                <div id="forecast-list" class="forecast-container">
+                    <!-- JS fills this -->
+                </div>
+            </div>
+
+            <!-- Farming Advice -->
+            <div class="card card-advice animate-in">
+                <div class="advice-header">
+                    <span class="advice-icon">🌾</span>
+                    <h3>စိုက်ပျိုးရေးအကြံပြုချက်</h3>
+                </div>
+                <div class="advice-content" id="farming-advice">
+                    <!-- JS fills this -->
+                </div>
+                <div class="advice-tags" id="advice-tags">
+                    <!-- JS fills this -->
+                </div>
+            </div>
+
+            <!-- Disaster Alert (if any) -->
+            <div class="card card-alert hidden" id="disaster-alert">
+                <div class="alert-header">
+                    <span class="alert-icon">🚨</span>
+                    <h3>အန္တရာယ်သတိပေး</h3>
+                </div>
+                <p id="alert-message">--</p>
+            </div>
+
+            <!-- Actions -->
+            <div class="action-bar">
+                <button class="btn btn-secondary" onclick="shareWeather()">
+                    📤 မျှဝေရန်
+                </button>
+                <button class="btn btn-primary" onclick="resetSearch()">
+                    🔙 နောက်သို့
+                </button>
+            </div>
+        </section>
+
+        <!-- Favorites Section -->
+        <section class="card card-favorites" id="favorites-section">
+            <h3>⭐ သိမ်းဆည်းထားသော တည်နေရာများ</h3>
+            <div id="favorites-list" class="favorites-grid">
+                <p class="empty-state">မရှိသေးပါ</p>
+            </div>
+        </section>
+
+        <!-- About -->
+        <section class="card card-about">
+            <h3>ℹ️ Happy Farmer အကြောင်း</h3>
+            <p>စိုက်ပျိုးသူများအတွက် ရာသီဥတု အချက်အလက်များကို မြန်မာဘာသာဖြင့် ပေးပို့ပါသည်။</p>
+            <div class="features-list">
+                <div class="feature-item">📍 GPS တည်နေရာ</div>
+                <div class="feature-item">🌦️ ၇ ရက် ခန့်မှန်း</div>
+                <div class="feature-item">🌾 စိုက်ပျိုးရေးအကြံပြုချက်</div>
+                <div class="feature-item">🇲🇲 မြန်မာဘာသာ</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="version">Happy Farmer v2.0</p>
+            <p class="credits">Data: Visual Crossing API | Map: OpenStreetMap</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
